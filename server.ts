@@ -1,3 +1,4 @@
+import { httpServerHandler } from 'cloudflare:node';
 import express from 'express';
 import { env } from 'cloudflare:workers';
 import {
@@ -796,3 +797,9 @@ app.use(
 // static assets ถูกเสิร์ฟโดย [assets] binding ใน wrangler.toml ไม่ใช่ Express
 // httpServerHandler ต้องมี listen() ที่ port 3000
 app.listen(3000);
+
+export default httpServerHandler({ port: 3000 });
+
+
+
+
