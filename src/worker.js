@@ -567,10 +567,20 @@ export default {
     try {
       if (seg[0] === "health") {
         const row = await env.DB.prepare("SELECT count(*) AS n FROM accounts").first();
-        return json({ ok: true, service: "land-of-fist-reborn-api", accounts: row ? row.n : 0, rooms: !!env.ROOMS, time: nowSec() }, 200, origin);
+        return json(
+          {
+            ok: true,
+            service: "land-of-fist-reborn-api",
+            accounts: row ? row.n : 0,
+            rooms: !!env.ROOMS,
+            google: !!env.GOOGLE_CLIENT_ID,
+            time: nowSec(),
+          },
+          200,
+          origin
+        );
       }
 
-      // ---- ห้องเกม realtime (Durable Object) ----
       if (seg[0] === "rooms" && seg[1]) {
         if (!env.ROOMS) return fail("ROOMS binding is not configured", 500, origin, "NO_ROOMS");
         const stub = env.ROOMS.get(env.ROOMS.idFromName(seg[1]));
@@ -588,8 +598,6 @@ export default {
         if (seg[1] === "login") return await handleLogin(request, env, origin);
         if (seg[1] === "guest") return await handleGuest(request, env, origin);
         return fail("unknown auth route", 404, origin);
-      }
-
       }
 
       const auth = await readToken(request, secret);
@@ -673,6 +681,7 @@ export default {
     }
   },
 };
+
 
 /* ---------------- Durable Object: game room ---------------- */
 
