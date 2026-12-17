@@ -1,0 +1,682 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Kanit', 'Noto Sans Thai', 'Inter', system-ui, sans-serif;
+    --font-heading: 'Kanit', 'Noto Sans Thai', 'Inter', system-ui, sans-serif;
+    --font-body: 'Noto Sans Thai', 'Inter', system-ui, sans-serif;
+    --font-sans: 'Noto Sans Thai', 'Inter', system-ui, sans-serif;
+    --font-numeric: 'Inter', 'JetBrains Mono', 'Kanit', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Inter', ui-monospace, monospace;
+    --bto-text-scale: 1;
+    --bto-ui-scale: 1;
+    --color-bg-canvas: #070E1B;
+    --color-bg-panel: #0B1528;
+    --color-bg-elevated: #11203B;
+    --color-accent-gold: #D4AF37;
+    --color-accent-gold-bright: #F5C84C;
+    --color-text-primary: #F8FAFC;
+    --color-text-secondary: #CBD5E1;
+    --color-text-muted: #94A3B8;
+  }
+
+  html {
+    font-size: calc(16px * var(--bto-text-scale));
+  }
+
+  html[data-text-size='small'] {
+    --bto-text-scale: 0.94;
+  }
+  html[data-text-size='standard'] {
+    --bto-text-scale: 1;
+  }
+  html[data-text-size='large'] {
+    --bto-text-scale: 1.07;
+  }
+  html[data-text-size='xlarge'] {
+    --bto-text-scale: 1.15;
+  }
+
+  html[data-clear-text='true'] {
+    --color-text-primary: #FFFFFF;
+    --color-text-secondary: #E2E8F0;
+    --color-text-muted: #CBD5E1;
+  }
+
+  html[data-high-contrast='true'] body {
+    background-color: #030712;
+    color: #FFFFFF;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+    line-height: 1.65;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Thai-safe heading rhythm: generous line-height & visible vertical bounds so upper vowels/tone marks never clip */
+  h1, h2, h3, h4, .font-display, .font-heading {
+    font-family: var(--font-display);
+    line-height: 1.48;
+    padding-top: 0.04em;
+    padding-bottom: 0.04em;
+    text-wrap: balance;
+  }
+
+  button, input, select, textarea {
+    font-family: var(--font-body);
+    line-height: 1.5;
+  }
+
+  .font-mono, .font-number, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Professional Thai & English Typography Hierarchy Tokens */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.008em;
+}
+.font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: 0.004em;
+}
+.font-body {
+  font-family: var(--font-body);
+  line-height: 1.65;
+}
+.font-caption {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.58;
+}
+.font-number {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.text-primary {
+  color: var(--color-text-primary);
+}
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+/* Clear Text Accessibility Mode: boosts readability while preserving strict visual hierarchy */
+html[data-clear-text='true'] .text-\[10px\] {
+  font-size: 0.78rem !important;
+  line-height: 1.48 !important;
+}
+html[data-clear-text='true'] .text-\[11px\] {
+  font-size: 0.82rem !important;
+  line-height: 1.5 !important;
+}
+html[data-clear-text='true'] .text-xs {
+  font-size: 0.875rem !important;
+  line-height: 1.52 !important;
+}
+
+/* Global Thai-safe monotonic readability floor on desktop viewports (prevents scale inversion & vowel clipping) */
+@media (min-width: 1024px) {
+  .bto-readable .text-\[10px\] {
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+  .bto-readable .text-\[11px\] {
+    font-size: 0.76rem;
+    line-height: 1.48;
+  }
+  .bto-readable .text-xs {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+}
+
+/* Smooth GPU-composited property upgrade & event animations */
+@keyframes tierRisePop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes upgradeRingExpand {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+@keyframes floatUpgradeToast {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.98);
+  }
+}
+
+@keyframes skyscraperBeamSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  50% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes doubleGoldBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(16px);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.06) translateY(0);
+  }
+  35% {
+    transform: scale(1) translateY(0);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96) translateY(-12px);
+  }
+}
+
+.animate-tier-rise {
+  animation: tierRisePop 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-upgrade-ring {
+  animation: upgradeRingExpand 750ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float-upgrade {
+  animation: floatUpgradeToast 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-beam-sweep {
+  animation: skyscraperBeamSweep 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-double-burst {
+  animation: doubleGoldBurst 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tier-bar-fill {
+  transform-origin: left center;
+  transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tier-card-smooth {
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease, border-color 280ms ease, background-color 280ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tier-rise,
+  .animate-upgrade-ring,
+  .animate-float-upgrade,
+  .animate-beam-sweep,
+  .animate-double-burst {
+    animation: none;
+  }
+  .tier-bar-fill,
+  .tier-card-smooth {
+    transition: none;
+  }
+}
+
+/* Custom sleek dark corporate scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A1326;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #233554;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00F5FF;
+}
+
+/* ============================================================
+   FUTURISTIC NEON GAMING DESIGN SYSTEM
+   Colors: Cyan #00F5FF | Electric Blue #176BFF | Purple #A020F0
+           Hot Magenta #FF28C8 | Golden Yellow #FFD700 | Dark #080B20
+   ============================================================ */
+:root {
+  --neon-cyan: #00F5FF;
+  --neon-blue: #176BFF;
+  --neon-purple: #A020F0;
+  --neon-magenta: #FF28C8;
+  --neon-gold: #FFD700;
+  --neon-bg: #080B20;
+  --neon-surface: #0D1230;
+  --neon-surface-elevated: #141B42;
+}
+
+.neon-bg-stage {
+  background-color: #080B20;
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(0, 245, 255, 0.14), transparent 38%),
+    radial-gradient(circle at 86% 14%, rgba(160, 32, 240, 0.18), transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(23, 107, 255, 0.14), transparent 48%);
+}
+
+.neon-panel {
+  background: linear-gradient(155deg, rgba(13, 18, 48, 0.94) 0%, rgba(8, 11, 32, 0.96) 100%);
+  border: 1.5px solid rgba(0, 245, 255, 0.42);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(0, 245, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.neon-panel-purple {
+  background: linear-gradient(155deg, rgba(24, 15, 58, 0.94) 0%, rgba(8, 11, 32, 0.96) 100%);
+  border: 1.5px solid rgba(160, 32, 240, 0.55);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(160, 32, 240, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.neon-panel-magenta {
+  background: linear-gradient(135deg, rgba(46, 12, 62, 0.94) 0%, rgba(16, 12, 42, 0.96) 100%);
+  border: 1.5px solid rgba(255, 40, 200, 0.62);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.52),
+    0 0 22px rgba(255, 40, 200, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.neon-panel-gold {
+  background: linear-gradient(155deg, rgba(38, 28, 10, 0.94) 0%, rgba(12, 13, 34, 0.96) 100%);
+  border: 1.5px solid rgba(255, 215, 0, 0.65);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 26px rgba(255, 215, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.neon-btn-gold {
+  background: linear-gradient(180deg, #FFE44D 0%, #FFB800 52%, #E68A00 100%);
+  color: #161002;
+  border: 2px solid #FFF3B0;
+  box-shadow:
+    0 6px 22px rgba(255, 215, 0, 0.42),
+    inset 0 2px 2px rgba(255, 255, 255, 0.55);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, filter 180ms ease;
+}
+
+.neon-btn-gold:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 10px 28px rgba(255, 215, 0, 0.62),
+    inset 0 2px 3px rgba(255, 255, 255, 0.72);
+  filter: brightness(1.05);
+}
+
+.neon-btn-cyan {
+  background: linear-gradient(135deg, #00F5FF 0%, #176BFF 100%);
+  color: #041024;
+  border: 1.5px solid #A5F3FC;
+  box-shadow: 0 6px 20px rgba(0, 245, 255, 0.35);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
+}
+
+.neon-btn-cyan:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 26px rgba(0, 245, 255, 0.52);
+}
+
+.neon-btn-magenta {
+  background: linear-gradient(135deg, #FF28C8 0%, #A020F0 100%);
+  color: #FFFFFF;
+  border: 1.5px solid #F9A8D4;
+  box-shadow: 0 6px 20px rgba(255, 40, 200, 0.38);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
+}
+
+.neon-btn-magenta:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 26px rgba(255, 40, 200, 0.58);
+}
+
+/* Crisp readable neon title glow (never blurs Thai vowels or tone marks) */
+.neon-text-gold {
+  color: #FFD700;
+  text-shadow: 0 2px 10px rgba(255, 215, 0, 0.42);
+}
+
+.neon-text-cyan {
+  color: #00F5FF;
+  text-shadow: 0 2px 10px rgba(0, 245, 255, 0.38);
+}
+
+@keyframes neonBorderShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.neon-border-animated {
+  position: relative;
+  border-radius: 1.15rem;
+  padding: 2px;
+  background: linear-gradient(120deg, #00F5FF, #176BFF, #A020F0, #FF28C8, #FFD700, #00F5FF);
+  background-size: 260% 260%;
+  animation: neonBorderShimmer 6.5s ease infinite;
+}
+
+@keyframes neonMarqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.neon-marquee-track {
+  display: inline-flex;
+  white-space: nowrap;
+  will-change: transform;
+  animation: neonMarqueeScroll 32s linear infinite;
+}
+
+.neon-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes neonPopupEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-neon-popup {
+  animation: neonPopupEnter 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes neonPulseRing {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.45), 0 0 28px rgba(0, 245, 255, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255, 215, 0, 0.8), 0 0 42px rgba(255, 40, 200, 0.45);
+  }
+}
+
+.animate-neon-wheel-glow {
+  animation: neonPulseRing 2.6s ease-in-out infinite;
+}
+
+/* ============================================================
+   NEON COLOR-SHIFTING SCROLLING TITLE & CATEGORY NEON FRAMES
+   ============================================================ */
+@keyframes neonRainbowFlow {
+  0% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 10px rgba(0, 245, 255, 0.55));
+  }
+  25% {
+    background-position: 50% 50%;
+    filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.6));
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: drop-shadow(0 0 12px rgba(255, 40, 200, 0.6));
+  }
+  75% {
+    background-position: 50% 50%;
+    filter: drop-shadow(0 0 12px rgba(160, 32, 240, 0.6));
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 10px rgba(0, 245, 255, 0.55));
+  }
+}
+
+.neon-title-rainbow {
+  background: linear-gradient(
+    90deg,
+    #00F5FF 0%,
+    #FFD700 20%,
+    #FF28C8 40%,
+    #A855F7 60%,
+    #34D399 80%,
+    #00F5FF 100%
+  );
+  background-size: 260% 260%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: neonRainbowFlow 6s linear infinite;
+}
+
+@keyframes neonTitleTickerScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.neon-title-marquee {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+  animation: neonTitleTickerScroll 24s linear infinite;
+}
+
+.neon-title-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Category-Coded Neon Glowing Borders (Distinct Color per Game Section) */
+.neon-frame-cyan {
+  border: 1.5px solid rgba(0, 245, 255, 0.55);
+  box-shadow: 0 0 22px rgba(0, 245, 255, 0.16), inset 0 1px 0 rgba(0, 245, 255, 0.22);
+}
+
+.neon-frame-emerald {
+  border: 1.5px solid rgba(16, 185, 129, 0.58);
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(52, 211, 153, 0.22);
+}
+
+.neon-frame-purple {
+  border: 1.5px solid rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 24px rgba(160, 32, 240, 0.2), inset 0 1px 0 rgba(192, 132, 252, 0.22);
+}
+
+.neon-frame-gold {
+  border: 1.5px solid rgba(255, 215, 0, 0.65);
+  box-shadow: 0 0 24px rgba(255, 215, 0, 0.2), inset 0 1px 0 rgba(254, 240, 138, 0.25);
+}
+
+.neon-frame-magenta {
+  border: 1.5px solid rgba(255, 40, 200, 0.62);
+  box-shadow: 0 0 24px rgba(255, 40, 200, 0.2), inset 0 1px 0 rgba(244, 114, 182, 0.24);
+}
+
+.neon-frame-sky {
+  border: 1.5px solid rgba(56, 189, 248, 0.58);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(125, 211, 252, 0.22);
+}
+
+.neon-frame-rose {
+  border: 1.5px solid rgba(251, 113, 133, 0.62);
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.2), inset 0 1px 0 rgba(253, 164, 175, 0.22);
+}
+
+.neon-text-magenta {
+  color: #FF5CD6;
+  text-shadow: 0 2px 10px rgba(255, 40, 200, 0.42);
+}
+
+.neon-text-emerald {
+  color: #34D399;
+  text-shadow: 0 2px 10px rgba(16, 185, 129, 0.4);
+}
+
+.neon-text-purple {
+  color: #C084FC;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-border-animated,
+  .neon-marquee-track,
+  .neon-title-rainbow,
+  .neon-title-marquee,
+  .animate-neon-popup,
+  .animate-neon-wheel-glow,
+  .holo-frame-spin,
+  .holo-frame-spin-reverse,
+  .holo-frame-pulse,
+  .holo-shimmer-bar,
+  .holo-levelup-burst {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   HOLOGRAPHIC PROFILE & MESSAGE FRAME ANIMATIONS
+   ============================================================ */
+@keyframes holoFrameSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes holoFrameSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes holoFramePulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes holoShimmerSweep {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(230%) skewX(-20deg);
+  }
+}
+
+@keyframes holoLevelUpBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(10px);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.04) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.holo-frame-spin {
+  transform-origin: 50% 50%;
+  animation: holoFrameSpin var(--frame-spin-dur, 12s) linear infinite;
+}
+
+.holo-frame-spin-reverse {
+  transform-origin: 50% 50%;
+  animation: holoFrameSpinReverse var(--frame-spin-rev-dur, 16s) linear infinite;
+}
+
+.holo-frame-pulse {
+  transform-origin: 50% 50%;
+  animation: holoFramePulse var(--frame-pulse-dur, 2.8s) ease-in-out infinite;
+}
+
+.holo-shimmer-bar {
+  animation: holoShimmerSweep var(--shimmer-dur, 3.6s) cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+
+.holo-levelup-burst {
+  animation: holoLevelUpBurst 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}

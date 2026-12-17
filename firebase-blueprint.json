@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public long-term progression profile separated from in-match competitive balance.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "title": { "type": "string", "maxLength": 64 },
+        "frame": { "type": "string", "maxLength": 64 },
+        "equippedDiceId": { "type": "string", "maxLength": 40 },
+        "wins": { "type": "number" },
+        "matchesPlayed": { "type": "number" },
+        "peakNetWorth": { "type": "number" },
+        "unlockedAchievements": { "type": "array" },
+        "unlockedBusinesses": { "type": "array" },
+        "unlockedProperties": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "xp", "level", "title", "frame", "wins", "matchesPlayed", "peakNetWorth", "unlockedAchievements", "unlockedBusinesses", "unlockedProperties", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII and account preferences readable only by the owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "preferredGraphics": { "type": "string", "enum": ["balanced", "high", "ultra"] },
+        "audioEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "preferredGraphics", "audioEnabled", "createdAt", "updatedAt"]
+    },
+    "MatchSave": {
+      "title": "MatchSave",
+      "description": "Authoritative match snapshot for crash recovery and save/restore (supports 5-500 rounds and 0 for unlimited rounds).",
+      "type": "object",
+      "properties": {
+        "saveId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomCode": { "type": "string", "minLength": 4, "maxLength": 12, "pattern": "^[A-Z0-9]+$" },
+        "matchName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "round": { "type": "number" },
+        "maxRounds": { "type": "number" },
+        "playerCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "paused", "finished"] },
+        "stateData": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saveId", "ownerId", "roomCode", "matchName", "round", "maxRounds", "playerCount", "status", "stateData", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Global Tycoon ranking entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "title": { "type": "string", "maxLength": 64 },
+        "level": { "type": "number" },
+        "wins": { "type": "number" },
+        "matchesPlayed": { "type": "number" },
+        "peakNetWorth": { "type": "number" },
+        "rating": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "title", "level", "wins", "matchesPlayed", "peakNetWorth", "rating", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security, anti-collusion, and admin audit record.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "category": { "type": "string", "enum": ["anti_collusion", "admin_config", "match_recovery", "moderation", "economy"] },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "roomCode": { "type": "string", "maxLength": 12 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorId", "actorName", "category", "severity", "message", "roomCode", "createdAt"]
+    },
+    "EconomyConfig": {
+      "title": "EconomyConfig",
+      "description": "Admin-configurable macroeconomic and match balancing parameters (maxRounds 0 for unlimited or 10-500).",
+      "type": "object",
+      "properties": {
+        "configId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "startingCapital": { "type": "number" },
+        "baseTaxRate": { "type": "number" },
+        "baseInterestRate": { "type": "number" },
+        "inflationTarget": { "type": "number" },
+        "maxRounds": { "type": "number" },
+        "turnTimerSec": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["configId", "startingCapital", "baseTaxRate", "baseInterestRate", "inflationTarget", "maxRounds", "turnTimerSec", "updatedBy", "updatedAt"]
+    },
+    "PersistentEmpireBackup": {
+      "title": "PersistentEmpireBackup",
+      "description": "Cloud backup snapshot of a player's Living Tycoon City persistent business empire.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "netWorth": { "type": "number" },
+        "assetCount": { "type": "number" },
+        "backupData": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "netWorth", "assetCount", "backupData", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public progression profile for a player."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private PII and settings isolated from public reads."
+    },
+    "/matchSaves/{saveId}": {
+      "schema": { "$ref": "#/entities/MatchSave" },
+      "description": "Saved authoritative match snapshots for crash recovery and resumption."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global Tycoon leaderboard rankings."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit trail for anti-collusion and administrative changes."
+    },
+    "/economyConfig/{configId}": {
+      "schema": { "$ref": "#/entities/EconomyConfig" },
+      "description": "Administrative economy parameters."
+    },
+    "/empires/{userId}": {
+      "schema": { "$ref": "#/entities/PersistentEmpireBackup" },
+      "description": "Persistent Living Tycoon City business empire cloud backup owned strictly by userId."
+    }
+  }
+}

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#060B22"/>
+      <stop offset="55%" stop-color="#12184A"/>
+      <stop offset="100%" stop-color="#240E42"/>
+    </linearGradient>
+    <radialGradient id="auraGlow" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#00F5FF" stop-opacity="0.52"/>
+      <stop offset="60%" stop-color="#A020F0" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#060B22" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="skinGrad" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+      <stop offset="0%" stop-color="#F8DFC8"/>
+      <stop offset="55%" stop-color="#DFB08C"/>
+      <stop offset="100%" stop-color="#B67D5C"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#FFD700"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="rimLight" gradientTransform="rotate(52)">
+      <stop offset="0%" stop-color="#00F5FF" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#FF28C8" stop-opacity="0.7"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <circle cx="256" cy="220" r="220" fill="url(#auraGlow)"/>
+  <g opacity="0.82"><rect x="-18" y="343" width="36" height="169" rx="3" fill="#070E26" opacity="0.88" stroke="#00F5FF" stroke-opacity="0.22" stroke-width="1"/><rect x="-12" y="355" width="24" height="3" fill="#00F5FF" opacity="0.45"/><rect x="-12" y="367" width="20" height="3" fill="#00F5FF" opacity="0.28"/><rect x="24" y="313" width="53" height="199" rx="3" fill="#070E26" opacity="0.88" stroke="#FFD700" stroke-opacity="0.22" stroke-width="1"/><rect x="30" y="325" width="41" height="3" fill="#FFD700" opacity="0.45"/><rect x="30" y="337" width="37" height="3" fill="#FFD700" opacity="0.28"/><rect x="66" y="348" width="30" height="164" rx="3" fill="#070E26" opacity="0.88" stroke="#00F5FF" stroke-opacity="0.22" stroke-width="1"/><rect x="72" y="360" width="18" height="3" fill="#00F5FF" opacity="0.45"/><rect x="72" y="372" width="14" height="3" fill="#00F5FF" opacity="0.28"/><rect x="108" y="265" width="31" height="247" rx="3" fill="#070E26" opacity="0.88" stroke="#FFD700" stroke-opacity="0.22" stroke-width="1"/><rect x="114" y="277" width="19" height="3" fill="#FFD700" opacity="0.45"/><rect x="114" y="289" width="15" height="3" fill="#FFD700" opacity="0.28"/><rect x="150" y="382" width="29" height="130" rx="3" fill="#070E26" opacity="0.88" stroke="#00F5FF" stroke-opacity="0.22" stroke-width="1"/><rect x="156" y="394" width="17" height="3" fill="#00F5FF" opacity="0.45"/><rect x="156" y="406" width="13" height="3" fill="#00F5FF" opacity="0.28"/><rect x="192" y="370" width="35" height="142" rx="3" fill="#070E26" opacity="0.88" stroke="#FFD700" stroke-opacity="0.22" stroke-width="1"/><rect x="198" y="382" width="23" height="3" fill="#FFD700" opacity="0.45"/><rect x="198" y="394" width="19" height="3" fill="#FFD700" opacity="0.28"/><rect x="234" y="328" width="51" height="184" rx="3" fill="#070E26" opacity="0.88" stroke="#00F5FF" stroke-opacity="0.22" stroke-width="1"/><rect x="240" y="340" width="39" height="3" fill="#00F5FF" opacity="0.45"/><rect x="240" y="352" width="35" height="3" fill="#00F5FF" opacity="0.28"/><rect x="276" y="255" width="42" height="257" rx="3" fill="#070E26" opacity="0.88" stroke="#FFD700" stroke-opacity="0.22" stroke-width="1"/><rect x="282" y="267" width="30" height="3" fill="#FFD700" opacity="0.45"/><rect x="282" y="279" width="26" height="3" fill="#FFD700" opacity="0.28"/><rect x="318" y="278" width="28" height="234" rx="3" fill="#070E26" opacity="0.88" stroke="#00F5FF" stroke-opacity="0.22" stroke-width="1"/><rect x="324" y="290" width="16" height="3" fill="#00F5FF" opacity="0.45"/><rect x="324" y="302" width="12" height="3" fill="#00F5FF" opacity="0.28"/><rect x="360" y="249" width="51" height="263" rx="3" fill="#070E26" opacity="0.88" stroke="#FFD700" stroke-opacity="0.22" stroke-width="1"/><rect x="366" y="261" width="39" height="3" fill="#FFD700" opacity="0.45"/><rect x="366" y="273" width="35" height="3" fill="#FFD700" opacity="0.28"/><rect x="402" y="370" width="28" height="142" rx="3" fill="#070E26" opacity="0.88" stroke="#00F5FF" stroke-opacity="0.22" stroke-width="1"/><rect x="408" y="382" width="16" height="3" fill="#00F5FF" opacity="0.45"/><rect x="408" y="394" width="12" height="3" fill="#00F5FF" opacity="0.28"/><rect x="444" y="357" width="51" height="155" rx="3" fill="#070E26" opacity="0.88" stroke="#FFD700" stroke-opacity="0.22" stroke-width="1"/><rect x="450" y="369" width="39" height="3" fill="#FFD700" opacity="0.45"/><rect x="450" y="381" width="35" height="3" fill="#FFD700" opacity="0.28"/><rect x="486" y="404" width="44" height="108" rx="3" fill="#070E26" opacity="0.88" stroke="#00F5FF" stroke-opacity="0.22" stroke-width="1"/><rect x="492" y="416" width="32" height="3" fill="#00F5FF" opacity="0.45"/><rect x="492" y="428" width="28" height="3" fill="#00F5FF" opacity="0.28"/></g>
+  <g><circle cx="35" cy="387" r="2.1" fill="#FFD700" opacity="0.78"/><circle cx="247" cy="382" r="3.0" fill="#FF28C8" opacity="0.51"/><circle cx="313" cy="398" r="2.7" fill="#00F5FF" opacity="0.39"/><circle cx="149" cy="25" r="1.7" fill="#FFD700" opacity="0.60"/><circle cx="371" cy="365" r="1.5" fill="#00F5FF" opacity="0.39"/><circle cx="118" cy="353" r="1.5" fill="#FF28C8" opacity="0.44"/><circle cx="306" cy="145" r="3.0" fill="#FFD700" opacity="0.59"/><circle cx="213" cy="48" r="4.4" fill="#FF28C8" opacity="0.42"/><circle cx="245" cy="87" r="3.9" fill="#00F5FF" opacity="0.50"/><circle cx="309" cy="300" r="4.4" fill="#FFD700" opacity="0.37"/><circle cx="433" cy="458" r="2.7" fill="#00F5FF" opacity="0.79"/><circle cx="104" cy="417" r="2.4" fill="#FF28C8" opacity="0.52"/><circle cx="311" cy="307" r="4.3" fill="#FFD700" opacity="0.79"/><circle cx="460" cy="59" r="3.7" fill="#FF28C8" opacity="0.58"/><circle cx="382" cy="25" r="3.4" fill="#00F5FF" opacity="0.62"/><circle cx="301" cy="201" r="4.4" fill="#FFD700" opacity="0.50"/><circle cx="163" cy="307" r="2.1" fill="#00F5FF" opacity="0.78"/><circle cx="375" cy="302" r="3.0" fill="#FF28C8" opacity="0.51"/><circle cx="441" cy="318" r="2.7" fill="#FFD700" opacity="0.39"/></g>
+
+  <!-- Holographic Back Ring -->
+  <circle cx="256" cy="226" r="154" fill="none" stroke="url(#rimLight)" stroke-width="2.5" stroke-dasharray="14 8" opacity="0.72"/>
+  <circle cx="256" cy="226" r="138" fill="none" stroke="#00F5FF" stroke-width="1" opacity="0.4"/>
+
+  <!-- Character Hair Back -->
+  <path d="M166 185 C162 115, 350 115, 346 185 L340 232 L172 232 Z" fill="#1E1B2E" />
+
+  <!-- Neck & Shoulders / Luxury Outfit -->
+  <path d="M226 296 L226 356 L286 356 L286 296 Z" fill="#B67D5C"/>
+  <path d="M234 298 L234 348 L278 348 L278 298 Z" fill="#DFB08C"/>
+  <path d="M84 512 C98 394, 180 348, 220 338 L256 422 L292 338 C332 348, 414 394, 428 512 Z" fill="#1E293B" stroke="#FFD700" stroke-opacity="0.45" stroke-width="2"/>
+             <polygon points="222,338 256,422 290,338 274,332 256,356 238,332" fill="#F8FAFC"/>
+             <polygon points="256,354 247,424 256,442 265,424" fill="#00F5FF"/>
+             <path d="M216 340 L246 426 L216 402 Z" fill="#0B1024" opacity="0.55"/>
+             <path d="M296 340 L266 426 L296 402 Z" fill="#0B1024" opacity="0.55"/>
+
+  <!-- Ears & Sculpted Face -->
+  <ellipse cx="172" cy="240" rx="11" ry="18" fill="#DFB08C"/>
+       <ellipse cx="340" cy="240" rx="11" ry="18" fill="#DFB08C"/>
+  <path d="M174 194 C174 138, 338 138, 338 194 C338 237, 315.04 312, 256 322 C196.96 312, 174 237, 174 194 Z" fill="url(#skinGrad)" stroke="url(#rimLight)" stroke-width="2"/>
+
+  <!-- Eyes & Brows -->
+  <path d="M202 212 Q222 204 242 212" stroke="#1E1B2E" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M270 212 Q290 204 310 212" stroke="#1E1B2E" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <ellipse cx="223" cy="230" rx="14" ry="9" fill="#FFFFFF"/>
+  <ellipse cx="289" cy="230" rx="14" ry="9" fill="#FFFFFF"/>
+  <circle cx="223" cy="230" r="7" fill="#38BDF8"/>
+  <circle cx="289" cy="230" r="7" fill="#38BDF8"/>
+  <circle cx="223" cy="230" r="3.4" fill="#090D1F"/>
+  <circle cx="289" cy="230" r="3.4" fill="#090D1F"/>
+  <circle cx="226" cy="227" r="2.2" fill="#FFFFFF"/>
+  <circle cx="292" cy="227" r="2.2" fill="#FFFFFF"/>
+
+  <!-- Nose & Expressive Lips -->
+  <path d="M256 232 L252 260 Q256 265 262 260" stroke="#B67D5C" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M236 283 Q256 292 276 283" stroke="#9F5848" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+
+  <!-- Character Hair Front & Accessories -->
+  <path d="M164 202 C170 112, 342 112, 348 202 C320 162, 294 148, 256 150 C216 148, 190 164, 164 202 Z" fill="#1E1B2E"/>
+           <path d="M192 140 C235 126, 285 128, 322 148" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g transform="translate(256, 114)">
+      <path d="M-52 20 L-42 -26 L-18 2 L0 -36 L18 2 L42 -26 L52 20 Z" fill="url(#goldGrad)" stroke="#FEF08A" stroke-width="2.5"/>
+      <circle cx="0" cy="-10" r="6" fill="#FF28C8"/>
+      <circle cx="-26" cy="2" r="4.5" fill="#00F5FF"/>
+      <circle cx="26" cy="2" r="4.5" fill="#00F5FF"/>
+    </g>
+
+  <!-- Subtle bottom vignette & cryptographic edition signature -->
+  <rect x="0" y="454" width="512" height="58" fill="#050817" opacity="0.48"/>
+  <text x="256" y="492" text-anchor="middle" font-family="monospace" font-size="13" fill="#00F5FF" opacity="0.82" letter-spacing="2">NEON TYCOON · #C110FE19</text>
+</svg>

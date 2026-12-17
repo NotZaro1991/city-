@@ -1,0 +1,353 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'hs8vqy@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidBoundedStringArray(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // Entity Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'xp', 'level', 'title', 'frame',
+        'wins', 'matchesPlayed', 'peakNetWorth',
+        'unlockedAchievements', 'unlockedBusinesses', 'unlockedProperties',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'displayName', 'xp', 'level', 'title', 'frame', 'equippedDiceId',
+        'wins', 'matchesPlayed', 'peakNetWorth',
+        'unlockedAchievements', 'unlockedBusinesses', 'unlockedProperties',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && isValidId(data.uid) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 48 &&
+      data.xp is number && data.xp >= 0 && data.xp <= 100000000 &&
+      data.level is number && data.level >= 1 && data.level <= 500 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 64 &&
+      data.frame is string && data.frame.size() >= 1 && data.frame.size() <= 64 &&
+      (!('equippedDiceId' in data) || (data.equippedDiceId is string && data.equippedDiceId.size() >= 1 && data.equippedDiceId.size() <= 40)) &&
+      data.wins is number && data.wins >= 0 && data.wins <= 1000000 &&
+      data.matchesPlayed is number && data.matchesPlayed >= 0 && data.matchesPlayed <= 1000000 &&
+      data.peakNetWorth is number && data.peakNetWorth >= 0 && data.peakNetWorth <= 1000000000000 &&
+      isValidBoundedStringArray(data.unlockedAchievements, 60) &&
+      isValidBoundedStringArray(data.unlockedBusinesses, 40) &&
+      isValidBoundedStringArray(data.unlockedProperties, 60) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'preferredGraphics', 'audioEnabled', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'preferredGraphics', 'audioEnabled', 'createdAt', 'updatedAt']) &&
+      data.uid is string && data.uid == userId && isValidId(data.uid) &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.preferredGraphics is string && data.preferredGraphics in ['balanced', 'high', 'ultra'] &&
+      data.audioEnabled is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMatchSave(data, saveId) {
+      return data.keys().hasAll([
+        'saveId', 'ownerId', 'roomCode', 'matchName', 'round',
+        'maxRounds', 'playerCount', 'status', 'stateData', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'saveId', 'ownerId', 'roomCode', 'matchName', 'round',
+        'maxRounds', 'playerCount', 'status', 'stateData', 'createdAt', 'updatedAt'
+      ]) &&
+      data.saveId is string && data.saveId == saveId && isValidId(data.saveId) &&
+      data.ownerId is string && isValidId(data.ownerId) &&
+      data.roomCode is string && data.roomCode.size() >= 4 && data.roomCode.size() <= 12 && data.roomCode.matches('^[A-Z0-9]+$') &&
+      data.matchName is string && data.matchName.size() >= 1 && data.matchName.size() <= 80 &&
+      data.round is number && data.round >= 1 && data.round <= 9999 &&
+      data.maxRounds is number && (data.maxRounds == 0 || (data.maxRounds >= 5 && data.maxRounds <= 500)) &&
+      data.playerCount is number && data.playerCount >= 2 && data.playerCount <= 10 &&
+      data.status is string && data.status in ['active', 'paused', 'finished'] &&
+      data.stateData is map &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'displayName', 'title', 'level', 'wins', 'matchesPlayed', 'peakNetWorth', 'rating', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'displayName', 'title', 'level', 'wins', 'matchesPlayed', 'peakNetWorth', 'rating', 'updatedAt'
+      ]) &&
+      data.userId is string && data.userId == userId && isValidId(data.userId) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 48 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 64 &&
+      data.level is number && data.level >= 1 && data.level <= 500 &&
+      data.wins is number && data.wins >= 0 && data.wins <= 1000000 &&
+      data.matchesPlayed is number && data.matchesPlayed >= 0 && data.matchesPlayed <= 1000000 &&
+      data.peakNetWorth is number && data.peakNetWorth >= 0 && data.peakNetWorth <= 1000000000000 &&
+      data.rating is number && data.rating >= 0 && data.rating <= 10000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data, logId) {
+      return data.keys().hasAll([
+        'logId', 'actorId', 'actorName', 'category', 'severity', 'message', 'roomCode', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'logId', 'actorId', 'actorName', 'category', 'severity', 'message', 'roomCode', 'createdAt'
+      ]) &&
+      data.logId is string && data.logId == logId && isValidId(data.logId) &&
+      data.actorId is string && isValidId(data.actorId) &&
+      data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 48 &&
+      data.category is string && data.category in ['anti_collusion', 'admin_config', 'match_recovery', 'moderation', 'economy'] &&
+      data.severity is string && data.severity in ['info', 'warning', 'critical'] &&
+      data.message is string && data.message.size() >= 1 && data.message.size() <= 300 &&
+      data.roomCode is string && data.roomCode.size() <= 12 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidEconomyConfig(data, configId) {
+      return data.keys().hasAll([
+        'configId', 'startingCapital', 'baseTaxRate', 'baseInterestRate',
+        'inflationTarget', 'maxRounds', 'turnTimerSec', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'configId', 'startingCapital', 'baseTaxRate', 'baseInterestRate',
+        'inflationTarget', 'maxRounds', 'turnTimerSec', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.configId is string && data.configId == configId && isValidId(data.configId) &&
+      data.startingCapital is number && data.startingCapital >= 100000 && data.startingCapital <= 50000000 &&
+      data.baseTaxRate is number && data.baseTaxRate >= 0.01 && data.baseTaxRate <= 0.45 &&
+      data.baseInterestRate is number && data.baseInterestRate >= 0.01 && data.baseInterestRate <= 0.30 &&
+      data.inflationTarget is number && data.inflationTarget >= 0.0 && data.inflationTarget <= 0.20 &&
+      data.maxRounds is number && (data.maxRounds == 0 || (data.maxRounds >= 10 && data.maxRounds <= 500)) &&
+      data.turnTimerSec is number && data.turnTimerSec >= 15 && data.turnTimerSec <= 180 &&
+      data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPersistentEmpireBackup(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'displayName', 'netWorth', 'assetCount', 'backupData', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'displayName', 'netWorth', 'assetCount', 'backupData', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 48 &&
+      data.netWorth is number && data.netWorth >= 0 && data.netWorth <= 100000000000000 &&
+      data.assetCount is number && data.assetCount >= 0 && data.assetCount <= 500 &&
+      data.backupData is map &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // 1. Public Progression Profiles (Zero PII)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'xp', 'level', 'title', 'frame', 'equippedDiceId',
+            'wins', 'matchesPlayed', 'peakNetWorth',
+            'unlockedAchievements', 'unlockedBusinesses', 'unlockedProperties', 'updatedAt'
+          ]))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+
+      // Isolated Private PII & Preferences
+      match /private/{docId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(docId) &&
+          docId == 'info' &&
+          isOwner(userId) &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(docId) &&
+          docId == 'info' &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+              'email', 'preferredGraphics', 'audioEnabled', 'updatedAt'
+            ]))
+          );
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(docId);
+      }
+    }
+
+    // 2. Persistent Match Saves (Crash Recovery & Save/Restore)
+    match /matchSaves/{saveId} {
+      allow get: if isSignedIn() && isValidId(saveId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() &&
+        isValidId(saveId) &&
+        isValidMatchSave(incoming(), saveId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(saveId) &&
+        isValidMatchSave(incoming(), saveId) &&
+        incoming().saveId == existing().saveId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid &&
+           existing().status != 'finished' &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'matchName', 'round', 'playerCount', 'status', 'stateData', 'updatedAt'
+           ]))
+        );
+      allow delete: if isVerified() && isValidId(saveId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 3. Global Tycoon Leaderboard
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.rating >= 0;
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidLeaderboardEntry(incoming(), userId) &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidLeaderboardEntry(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'title', 'level', 'wins', 'matchesPlayed', 'peakNetWorth', 'rating', 'updatedAt'
+          ]))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 4. Immutable Audit Logs (Anti-Collusion & Admin Activity)
+    match /auditLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (isAdmin() || existing().actorId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.actorId == request.auth.uid);
+      allow create: if isVerified() &&
+        isValidId(logId) &&
+        isValidAuditLog(incoming(), logId) &&
+        incoming().actorId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 5. Economy Balance Configuration (Admin-only write)
+    match /economyConfig/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSignedIn() && resource.data.maxRounds >= 0;
+      allow create: if isAdmin() &&
+        isValidId(configId) &&
+        isValidEconomyConfig(incoming(), configId) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(configId) &&
+        isValidEconomyConfig(incoming(), configId) &&
+        incoming().configId == existing().configId &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'startingCapital', 'baseTaxRate', 'baseInterestRate',
+          'inflationTarget', 'maxRounds', 'turnTimerSec', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // 6. Living Tycoon City Persistent Empire Cloud Backup (Owner/Admin only)
+    match /empires/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPersistentEmpireBackup(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidPersistentEmpireBackup(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'netWorth', 'assetCount', 'backupData', 'updatedAt'
+          ]))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 7. Admin Registry (Read-only from client)
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // 8. Startup Connectivity Test Probe
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

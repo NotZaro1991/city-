@@ -1,0 +1,210 @@
+{
+  "profiles": {
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3": {
+      "playerKey": "yqKY1zmESxPCQsaYy2UaSKsvAvB3",
+      "displayName": "Naruedom Hansaphalangkun",
+      "nameplateStyle": "holographic",
+      "mainIcon": "👑",
+      "backgroundTheme": "neon_metropolis",
+      "neonColor": "#00F5FF",
+      "animationsEnabled": true,
+      "level": 1,
+      "exp": 226,
+      "rankTier": "rookie",
+      "selectedAvatarId": null,
+      "selectedAvatarUrl": null,
+      "avatarHistory": [],
+      "frameConfig": {
+        "frameId": "pf_neon_01",
+        "animated": true,
+        "glowEnabled": true,
+        "primaryColor": "#00F5FF",
+        "secondaryColor": "#A020F0",
+        "useGradient": true,
+        "glowIntensity": 78,
+        "animationSpeed": 1
+      },
+      "messageFrameConfig": {
+        "frameId": "mf_neon_01",
+        "animated": true,
+        "bgColor": "#071B2F",
+        "borderColor": "#00F5FF",
+        "textColor": "#E0F2FE",
+        "transparency": 0.88,
+        "neonIntensity": 72,
+        "victoryStyle": "cyber_burst"
+      },
+      "equippedTitleId": "title_01",
+      "unlockedFrameIds": [
+        "pf_basic_01",
+        "pf_basic_02",
+        "pf_neon_01",
+        "pf_luxury_01",
+        "pf_scifi_01"
+      ],
+      "unlockedMessageFrameIds": [
+        "mf_basic_01",
+        "mf_basic_02",
+        "mf_neon_01",
+        "mf_luxury_01",
+        "mf_scifi_01"
+      ],
+      "unlockedTitleIds": [
+        "title_01",
+        "title_02",
+        "title_03",
+        "title_04"
+      ],
+      "unlockedAchievements": [],
+      "claimedLevelMilestones": [],
+      "stats": {
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "totalGames": 0,
+        "totalWealth": 1000000,
+        "highestWealth": 1000000,
+        "diceRolls": 17,
+        "doubleRolls": 4,
+        "stockTrades": 0,
+        "auctionsWon": 0,
+        "luckyEventsPlayed": 0,
+        "achievementsCount": 0
+      },
+      "updatedAt": 1797415740055
+    },
+    "verify_profile_1797415754075": {
+      "playerKey": "verify_profile_1797415754075",
+      "displayName": "ผู้บริหารนีออน",
+      "nameplateStyle": "holographic",
+      "mainIcon": "👑",
+      "backgroundTheme": "neon_metropolis",
+      "neonColor": "#00F5FF",
+      "animationsEnabled": true,
+      "level": 1,
+      "exp": 0,
+      "rankTier": "rookie",
+      "selectedAvatarId": "av_mxpyxjz3_c110fe19",
+      "selectedAvatarUrl": "/api/profile/avatars/av_mxpyxjz3_c110fe19.svg",
+      "avatarHistory": [
+        {
+          "id": "av_mxpyxjz3_c110fe19",
+          "imageUrl": "/api/profile/avatars/av_mxpyxjz3_c110fe19.svg",
+          "seedHash": "2e7ab2a5d1900905e746",
+          "style": "male",
+          "options": {
+            "style": "male",
+            "hairstyle": "executive_slick",
+            "hairColor": "#1E1B2E",
+            "outfit": "billionaire_suit",
+            "outfitColor": "#1E293B",
+            "accessory": "gold_crown",
+            "auraColor": "#00F5FF",
+            "backdrop": "neon_metropolis",
+            "mood": "confident",
+            "customPrompt": ""
+          },
+          "personaTag": "Executive Male · #C110FE",
+          "createdAt": 1797415754079
+        },
+        {
+          "id": "av_mxpyxjz2_5d7cb155",
+          "imageUrl": "/api/profile/avatars/av_mxpyxjz2_5d7cb155.svg",
+          "seedHash": "184aa0d684594698778f",
+          "style": "male",
+          "options": {
+            "style": "male",
+            "hairstyle": "executive_slick",
+            "hairColor": "#1E1B2E",
+            "outfit": "billionaire_suit",
+            "outfitColor": "#1E293B",
+            "accessory": "gold_crown",
+            "auraColor": "#00F5FF",
+            "backdrop": "neon_metropolis",
+            "mood": "confident",
+            "customPrompt": ""
+          },
+          "personaTag": "Executive Male · #5D7CB1",
+          "createdAt": 1797415754078
+        }
+      ],
+      "frameConfig": {
+        "frameId": "pf_neon_01",
+        "animated": true,
+        "glowEnabled": true,
+        "primaryColor": "#00F5FF",
+        "secondaryColor": "#A020F0",
+        "useGradient": true,
+        "glowIntensity": 78,
+        "animationSpeed": 1
+      },
+      "messageFrameConfig": {
+        "frameId": "mf_neon_01",
+        "animated": true,
+        "bgColor": "#071B2F",
+        "borderColor": "#00F5FF",
+        "textColor": "#E0F2FE",
+        "transparency": 0.88,
+        "neonIntensity": 72,
+        "victoryStyle": "cyber_burst"
+      },
+      "equippedTitleId": "title_01",
+      "unlockedFrameIds": [
+        "pf_basic_01",
+        "pf_basic_02",
+        "pf_neon_01",
+        "pf_luxury_01",
+        "pf_scifi_01"
+      ],
+      "unlockedMessageFrameIds": [
+        "mf_basic_01",
+        "mf_basic_02",
+        "mf_neon_01",
+        "mf_luxury_01",
+        "mf_scifi_01"
+      ],
+      "unlockedTitleIds": [
+        "title_01",
+        "title_02",
+        "title_03",
+        "title_04"
+      ],
+      "unlockedAchievements": [],
+      "claimedLevelMilestones": [],
+      "stats": {
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "totalGames": 0,
+        "totalWealth": 1000000,
+        "highestWealth": 1000000,
+        "diceRolls": 0,
+        "doubleRolls": 0,
+        "stockTrades": 0,
+        "auctionsWon": 0,
+        "luckyEventsPlayed": 0,
+        "achievementsCount": 0
+      },
+      "updatedAt": 1797415754079
+    }
+  },
+  "processedRewardClaims": {
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_11_50": 1797415433869,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_11_51": 1797415441505,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_73875429-f0f_37_175": 1797415445872,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_73875429-f0f_37_176": 1797415446472,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_73875429-f0f_38_180": 1797415509557,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_12_56": 1797415521575,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_12_57": 1797415522176,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_13_61": 1797415546177,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_13_62": 1797415554271,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_73875429-f0f_39_184": 1797415572640,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_14_68": 1797415582572,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_73875429-f0f_40_188": 1797415635735,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_15_74": 1797415647978,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_73875429-f0f_41_193": 1797415698820,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_16_78": 1797415709869,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_17_82": 1797415723928,
+    "yqKY1zmESxPCQsaYy2UaSKsvAvB3:roll_match_524f96b5-aed_18_86": 1797415740055
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "announcements": [
+    {
+      "id": "ann_neon_grand_opening",
+      "titleTh": "กิจกรรมพิเศษ “ลุ้นรับรางวัลใหญ่”",
+      "subtitleTh": "เพียงเล่นเกมและสะสมแต้ม รับสิทธิ์หมุนวงล้อได้เลย!",
+      "bodyTh": "อัปเกรดโฉมใหม่ Futuristic Neon Tycoon! หมุนวงล้อเสี่ยงโชคฟรีวันละ 3 ครั้ง ลุ้นเงินทุน ฿500,000 เหรียญแฟชั่น และปลดล็อกลูกเต๋า 3D สุดหายากทั้ง 15 แบบ พร้อมหมวดกิจการ 3 มิติครบ 15 ประเภท",
+      "badgeTh": "ประกาศด่วน",
+      "ctaLabelTh": "รายละเอียดเพิ่มเติม",
+      "ctaAction": "open_wheel",
+      "accentColor": "#00F5FF",
+      "active": true,
+      "startsAt": 1797429956352,
+      "endsAt": 1800025556352,
+      "createdAt": 1797433556352
+    },
+    {
+      "id": "ann_dice_collection_15",
+      "titleTh": "เปิดตัวลูกเต๋า 3D PBR ครบ 15 แบบ!",
+      "subtitleTh": "ปรับแต่งลูกเต๋าคู่ใจ พร้อมฟิสิกส์การทอยและแสงนีออนเฉพาะตัว",
+      "bodyTh": "เลือกใช้ลูกเต๋าทั้ง 15 ดีไซน์ ตั้งแต่ลูกเต๋าขาวคลาสสิก ทองคำ 24K เพชรน้ำแข็ง ไปจนถึงมังกรเพลิง กาแล็กซี และรุ้งนีออน ซิงก์แสดงผลให้ผู้เล่นทุกคนในห้องออนไลน์เห็นทันที",
+      "badgeTh": "อัปเดตใหม่",
+      "ctaLabelTh": "ดูคอลเลกชันลูกเต๋า",
+      "ctaAction": "open_dice",
+      "accentColor": "#A020F0",
+      "active": true,
+      "startsAt": 1797429956352,
+      "endsAt": 1800025556352,
+      "createdAt": 1797433555352
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_neon_tycoon_fest",
+      "titleTh": "กิจกรรมพิเศษเริ่มแล้ว! Neon Tycoon Grand Festival",
+      "subtitleTh": "ร่วมลงทะเบียนรับตั๋วหมุนวงล้อฟรี +2 ใบ และ +300 เหรียญแฟชั่นทันที",
+      "descriptionTh": "เทศกาลมหาเศรษฐีแห่งมหานครนีออน! เข้าร่วมกิจกรรมเพื่อรับสิทธิ์หมุนวงล้อเสี่ยงโชคเพิ่มทันที 2 ครั้ง พร้อมโบนัส EXP +250 และเหรียญแฟชั่น +300 สำหรับปลดล็อกลูกเต๋า 3D ระดับตำนาน",
+      "rewardSummaryTh": "ตั๋วหมุนวงล้อ x2 • +300 เหรียญแฟชั่น • +250 EXP",
+      "bonusSpinsReward": 2,
+      "bonusExpReward": 250,
+      "bonusCoinsReward": 300,
+      "accentColor": "#FF28C8",
+      "active": true,
+      "startsAt": 1797429956352,
+      "endsAt": 1798038356352,
+      "participants": [],
+      "createdAt": 1797433556352
+    },
+    {
+      "id": "evt_business_empire_sprint",
+      "titleTh": "ศึกขยายอาณาจักร 15 หมวดกิจการ",
+      "subtitleTh": "เปิดกิจการใหม่ครบทุกหมวด รับโบนัสตั๋วหมุนวงล้อและ EXP พิเศษ",
+      "descriptionTh": "ท้าทายการบริหารธุรกิจในมหานครนีออน ทั้งธนาคาร โรงแรม ห้างสรรพสินค้า โรงงาน สวนสนุก และบริษัทเทคโนโลยี กดเข้าร่วมเพื่อรับทุนเริ่มต้นกิจกรรมทันที",
+      "rewardSummaryTh": "ตั๋วหมุนวงล้อ x1 • +200 เหรียญแฟชั่น • +400 EXP",
+      "bonusSpinsReward": 1,
+      "bonusExpReward": 400,
+      "bonusCoinsReward": 200,
+      "accentColor": "#FFD700",
+      "active": true,
+      "startsAt": 1797429956352,
+      "endsAt": 1798643156352,
+      "participants": [],
+      "createdAt": 1797433554352
+    }
+  ],
+  "profiles": {
+    "guest_mxq9nic1_f0ua8x": {
+      "playerKey": "guest_mxq9nic1_f0ua8x",
+      "equippedDiceId": "classic_white",
+      "unlockedDiceIds": [
+        "classic_white",
+        "ruby_red",
+        "golden",
+        "neon_purple"
+      ],
+      "dailySpinsUsed": 0,
+      "dailyResetDate": "2026-12-16",
+      "bonusSpinTickets": 1,
+      "lastSpinAt": 0,
+      "totalSpins": 0,
+      "neonExp": 0,
+      "neonCoins": 400,
+      "bonusCardsCount": 0,
+      "collectiblesCount": 0,
+      "pendingInGameCashBonus": 0,
+      "joinedEventIds": [],
+      "rewardHistory": []
+    },
+    "guest_mx9fhf7f_b0jj05": {
+      "playerKey": "guest_mx9fhf7f_b0jj05",
+      "equippedDiceId": "classic_white",
+      "unlockedDiceIds": [
+        "classic_white",
+        "ruby_red",
+        "golden",
+        "neon_purple"
+      ],
+      "dailySpinsUsed": 2,
+      "dailyResetDate": "2026-12-16",
+      "bonusSpinTickets": 1,
+      "lastSpinAt": 1797440399582,
+      "totalSpins": 2,
+      "neonExp": 110,
+      "neonCoins": 750,
+      "bonusCardsCount": 0,
+      "collectiblesCount": 0,
+      "pendingInGameCashBonus": 200000,
+      "joinedEventIds": [],
+      "rewardHistory": [
+        {
+          "id": "rew_mxqdlske_8dfecd",
+          "source": "lucky_wheel",
+          "segmentId": "wheel_cash_200k",
+          "rewardKind": "cash",
+          "titleTh": "ทุนธุรกิจ ฿200,000",
+          "amount": 200000,
+          "createdAt": 1797440399582
+        },
+        {
+          "id": "rew_mxqdcu3x_d9a210",
+          "source": "lucky_wheel",
+          "segmentId": "wheel_fashion_350",
+          "rewardKind": "fashion_coins",
+          "titleTh": "เหรียญแฟชั่น +350",
+          "amount": 350,
+          "createdAt": 1797439981677
+        }
+      ]
+    }
+  }
+}

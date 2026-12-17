@@ -1,0 +1,6 @@
+{
+  "name": "Business Tycoon Online",
+  "description": "Build your business, own the city, and become a tycoon in a 2.5D isometric online multiplayer board and economic simulation game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
