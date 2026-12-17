@@ -7,11 +7,11 @@ import {
   createPlayer,
   sanitizeStateForRestore,
   startMatch,
-} from './gameEngine.ts';
-import { pickAIName, pickAIStrategy, runEconomySimulation } from './aiEngine.ts';
-import { FASHION_CATALOG, getEffectiveItemPrice } from '../shared/avatarCatalog.ts';
-import { isValidDiceId } from '../shared/neonCatalog.ts';
-import { FinancialEngine } from './services/financial/index.ts';
+} from './src/server/gameEngine.ts';
+import { pickAIName, pickAIStrategy, runEconomySimulation } from './src/server/aiEngine.ts';
+import { FASHION_CATALOG, getEffectiveItemPrice } from './src/shared/avatarCatalog.ts';
+import { isValidDiceId } from './src/shared/neonCatalog.ts';
+import { FinancialEngine } from './src/server/services/financial/index.ts';
 import {
   adminCreateAnnouncement,
   adminCreateEvent,
@@ -26,11 +26,11 @@ import {
   sanitizePlayerKey,
   spinLuckyWheelServer,
   unlockDiceServer,
-} from './neonHubService.ts';
-import { PlayerProfileService } from './services/PlayerProfileService.ts';
-import { EmpireDatabaseService, sanitizeOwnerId } from './services/EmpireDatabaseService.ts';
-import { EMPIRE_CATALOG } from '../shared/empireCatalog.ts';
-import type { AIDifficulty, AvatarConfig, GameRulesConfig, MatchState } from '../shared/types.ts';
+} from './src/server/neonHubService.ts';
+import { PlayerProfileService } from './src/server/services/PlayerProfileService.ts';
+import { EmpireDatabaseService, sanitizeOwnerId } from './src/server/services/EmpireDatabaseService.ts';
+import { EMPIRE_CATALOG } from './src/shared/empireCatalog.ts';
+import type { AIDifficulty, AvatarConfig, GameRulesConfig, MatchState } from './src/shared/types.ts';
 
 const ROOM_TTL_MS = 24 * 60 * 60 * 1000; // 1 วัน ลบห้องอัตโนมัติ
 const MAX_PUBLIC_ROOMS = 4; // แสดงและคงไว้สูงสุด 4 ห้องเมื่อรีเฟรช
