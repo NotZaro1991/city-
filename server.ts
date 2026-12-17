@@ -798,7 +798,31 @@ app.use(
 // httpServerHandler ต้องมี listen() ที่ port 3000
 app.listen(3000);
 
-export default httpServerHandler({ port: 3000 });
+const expressHandler = httpServerHandler({ port: 3000 });
+
+export { RoomDurableObject } from './src/server/roomDurableObject.ts';
+
+interface Env {
+  DB: D1Database;
+  ROOMS: DurableObjectNamespace;
+}
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    // WebSocket ต้อง intercept ก่อนถึง Express — Express รับ WS ไม่ได้
+    const wsMatch = new URL(request.url).pathname.match(/^\/api\/rooms\/([A-Za-z0-9]+)\/ws$/);
+    if (wsMatch && (request.headers.get('Upgrade') || '').toLowerCase() === 'websocket') {
+      const code = wsMatch[1].toUpperCase();
+      const ns = env.ROOMS;
+      const target = new URL(request.url);
+      target.pathname = '/__room/ws';
+      return ns.get(ns.idFromName(code)).fetch(new Request(target.toString(), request));
+    }
+
+    return expressHandler.fetch(request, env, ctx);
+  },
+} satisfies ExportedHandler<Env>;
+
 
 
 
