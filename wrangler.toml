@@ -1,0 +1,12 @@
+name = "city"
+main = "server.ts"
+compatibility_date = "2026-12-10"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "city-game-db"
+database_id = "f3e7153d-07be-492e-9775-5a9df691a492"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
