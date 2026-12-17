@@ -9,6 +9,10 @@ const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padSt
 const randHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
 const nowSec = () => Math.floor(Date.now() / 1000);
 
+/* FIX: makeToken เดิมใช้ env.AUTH_SECRET ตรง ๆ แต่ readToken ใช้ || "change-me"
+   ถ้า secret ไม่ถูกตั้ง จะเซ็นกับ "undefined" แต่ตรวจกับ "change-me" → token ใช้ไม่ได้ทุกใบ */
+const authSecret = (env) => env.AUTH_SECRET || "change-me";
+
 function cors(origin) {
   return {
     "access-control-allow-origin": origin || "*",
@@ -110,7 +114,7 @@ async function handleRegister(request, env, origin) {
     .run();
 
   const account = { id, username, is_guest: 0 };
-  return json({ ok: true, token: await makeToken(account, env.AUTH_SECRET), account }, 201, origin);
+  return json({ ok: true, token: await makeToken(account, authSecret(env)), account }, 201, origin);
 }
 
 async function handleLogin(request, env, origin) {
@@ -132,7 +136,7 @@ async function handleLogin(request, env, origin) {
   await env.DB.prepare("UPDATE accounts SET last_login_at = ? WHERE id = ?").bind(nowSec(), account.id).run();
 
   return json(
-    { ok: true, token: await makeToken(account, env.AUTH_SECRET), account: { id: account.id, username: account.username, is_guest: account.is_guest } },
+    { ok: true, token: await makeToken(account, authSecret(env)), account: { id: account.id, username: account.username, is_guest: account.is_guest } },
     200,
     origin
   );
@@ -140,7 +144,8 @@ async function handleLogin(request, env, origin) {
 
 async function handleGuest(request, env, origin) {
   const b = await body(request);
-  const base = str(b.name, 20) || "จอมยุทธ";
+  /* FIX: frontend ส่ง displayName ไม่ใช่ name */
+  const base = str(b.name, 20) || str(b.displayName, 20) || "จอมยุทธ";
   const suffix = randHex(3).toUpperCase();
   const username = `${base}_${suffix}`;
   const id = crypto.randomUUID();
@@ -155,7 +160,120 @@ async function handleGuest(request, env, origin) {
     .run();
 
   const account = { id, username, is_guest: 1 };
-  return json({ ok: true, token: await makeToken(account, env.AUTH_SECRET), account }, 201, origin);
+  return json({ ok: true, token: await makeToken(account, authSecret(env)), account }, 201, origin);
+}
+
+/* FIX: ฟังก์ชันที่ router เรียกแต่ไม่มีในไฟล์เดิม */
+
+async function handleRoomsList(env, origin) {
+  await ensureSnapshotTable(env.DB);
+  const rs = await env.DB.prepare(
+    "SELECT room_code, state_json, updated_at FROM " + SNAPSHOT_TABLE + " ORDER BY updated_at DESC LIMIT 100"
+  ).all();
+  const rooms = (rs.results || []).map((row) => {
+    let s = {};
+    try {
+      s = JSON.parse(row.state_json) || {};
+    } catch {
+      s = {};
+    }
+    const players = s.players && typeof s.players === "object" ? Object.keys(s.players).length : 0;
+    return {
+      code: row.room_code,
+      status: s.status || "waiting",
+      players,
+      max_players: MAX_PLAYERS,
+      updated_at: row.updated_at,
+    };
+  });
+  return json({ ok: true, rooms }, 200, origin);
+}
+
+async function handleRoomCreate(request, env, origin, accountId) {
+  if (!env.ROOMS) return fail("ROOMS binding is not configured", 500, origin, "NO_ROOMS");
+  const b = await body(request);
+  const requested = (str(b.code, 32) || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+  const code = requested || randHex(4);
+
+  const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+  const res = await stub.fetch("https://room.internal/" + encodeURIComponent(code));
+  const data = await res.json();
+  const state = (data && data.room) || emptyRoomState(code);
+
+  await ensureSnapshotTable(env.DB);
+  const ts = nowSec();
+  await env.DB.prepare(
+    "INSERT INTO " +
+      SNAPSHOT_TABLE +
+      " (room_code, state_json, created_at, updated_at) VALUES (?, ?, ?, ?) " +
+      "ON CONFLICT(room_code) DO UPDATE SET state_json = excluded.state_json, updated_at = excluded.updated_at"
+  )
+    .bind(code, JSON.stringify(state), ts, ts)
+    .run();
+
+  return json(
+    { ok: true, room: { code, status: state.status || "waiting", players: 0, max_players: MAX_PLAYERS, created_by: accountId, updated_at: ts } },
+    201,
+    origin
+  );
+}
+
+async function handleProfileGet(env, origin, id) {
+  const key = str(id, 64) || "";
+
+  let acct = await env.DB.prepare(
+    "SELECT id, username, email, is_guest, created_at, last_login_at FROM accounts WHERE id = ?"
+  )
+    .bind(key)
+    .first();
+
+  if (!acct) {
+    acct = await env.DB.prepare(
+      "SELECT id, username, email, is_guest, created_at, last_login_at FROM accounts WHERE username = ?"
+    )
+      .bind(key)
+      .first();
+  }
+
+  /* FIX: frontend ใช้ key ที่สร้างเองฝั่ง client (guest_xxxx) ซึ่งไม่ใช่ account id
+     คืนโปรไฟล์ guest เปล่า ๆ แทน 404 เพื่อให้แอปบูตต่อได้ */
+  if (!acct) {
+    if (key.startsWith("guest_")) {
+      return json(
+        {
+          ok: true,
+          profile: { id: key, username: key, email: null, is_guest: 1, created_at: null, last_login_at: null },
+          characters: [],
+        },
+        200,
+        origin
+      );
+    }
+    return fail("profile not found", 404, origin, "PROFILE_NOT_FOUND");
+  }
+
+  const chars = await env.DB.prepare(
+    "SELECT server_id, player_name, level, sect, zone_id, silver, guild_id, updated_at FROM characters WHERE account_id = ?"
+  )
+    .bind(acct.id)
+    .all();
+
+  return json(
+    {
+      ok: true,
+      profile: {
+        id: acct.id,
+        username: acct.username,
+        email: acct.email || null,
+        is_guest: acct.is_guest,
+        created_at: acct.created_at,
+        last_login_at: acct.last_login_at,
+      },
+      characters: chars.results || [],
+    },
+    200,
+    origin
+  );
 }
 
 async function handleGetCharacter(env, origin, accountId, serverId) {
@@ -411,8 +529,10 @@ const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo";
 
+const STATE_TTL_SEC = 600;
+
 async function signState(payload, secret) {
-  const body = b64url(JSON.stringify(payload));
+  const body = b64url(JSON.stringify({ ...payload, exp: nowSec() + STATE_TTL_SEC }));
   const sig = hex(await crypto.subtle.sign("HMAC", await hmacKey(secret), enc.encode(body)));
   return `${body}.${sig}`;
 }
@@ -424,7 +544,10 @@ async function verifyState(state, secret) {
   const expect = hex(await crypto.subtle.sign("HMAC", await hmacKey(secret), enc.encode(body)));
   if (expect !== sig) return null;
   try {
-    return JSON.parse(b64urlDecode(body));
+    const p = JSON.parse(b64urlDecode(body));
+    /* FIX: state เดิมไม่มีวันหมดอายุ */
+    if (p.exp && p.exp < nowSec()) return null;
+    return p;
   } catch {
     return null;
   }
@@ -484,7 +607,7 @@ async function handleGoogleCredential(request, env, origin) {
   try {
     const info = await googleInfoFromIdToken(env, credential);
     const account = await upsertGoogleAccount(env, info);
-    return json({ ok: true, token: await makeToken(account, env.AUTH_SECRET), account }, 200, origin);
+    return json({ ok: true, token: await makeToken(account, authSecret(env)), account }, 200, origin);
   } catch (err) {
     return fail(String(err && err.message ? err.message : err), 401, origin, "GOOGLE_AUTH_FAILED");
   }
@@ -494,7 +617,7 @@ async function handleGoogleCredential(request, env, origin) {
 async function handleGoogleStart(env, origin, url) {
   if (!env.GOOGLE_CLIENT_ID) return fail("GOOGLE_CLIENT_ID is not configured", 500, origin, "NO_GOOGLE_CLIENT_ID");
   const redirectTo = url.searchParams.get("redirect") || "/";
-  const state = await signState({ r: redirectTo, n: randHex(8) }, env.AUTH_SECRET || "change-me");
+  const state = await signState({ r: redirectTo, n: randHex(8) }, authSecret(env));
   const u = new URL(GOOGLE_AUTH_URL);
   u.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
   u.searchParams.set("redirect_uri", url.origin + "/api/auth/google/callback");
@@ -510,10 +633,21 @@ async function handleGoogleCallback(env, origin, url) {
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
     return fail("Google OAuth is not configured", 500, origin, "NO_GOOGLE_CONFIG");
   }
+
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
+  const st = await verifyState(state, authSecret(env));
+
+  /* FIX: ผู้ใช้กดยกเลิกที่หน้า Google → Google ส่ง ?error=access_denied กลับมาโดยไม่มี code
+     เดิมจะได้ JSON ดิบ 400 แทนที่จะกลับไปหน้าแอป */
+  const gerr = url.searchParams.get("error");
+  if (gerr) {
+    const dest = new URL((st && st.r) || "/", url.origin);
+    dest.hash = "error=" + encodeURIComponent(gerr);
+    return Response.redirect(dest.toString(), 302);
+  }
+
   if (!code) return fail("missing code", 400, origin);
-  const st = await verifyState(state, env.AUTH_SECRET || "change-me");
   if (!st) return fail("invalid state", 400, origin, "BAD_STATE");
 
   const res = await fetch(GOOGLE_TOKEN_URL, {
@@ -533,7 +667,7 @@ async function handleGoogleCallback(env, origin, url) {
   try {
     const info = await googleInfoFromIdToken(env, tok.id_token);
     const account = await upsertGoogleAccount(env, info);
-    const token = await makeToken(account, env.AUTH_SECRET);
+    const token = await makeToken(account, authSecret(env));
     const dest = new URL(st.r || "/", url.origin);
     dest.hash = "token=" + token;
     return Response.redirect(dest.toString(), 302);
@@ -562,7 +696,7 @@ export default {
 
     const seg = url.pathname.slice(5).split("/").filter(Boolean);
     const method = request.method;
-    const secret = env.AUTH_SECRET || "change-me";
+    const secret = authSecret(env);
 
     try {
       if (seg[0] === "health") {
@@ -602,6 +736,17 @@ export default {
 
       const auth = await readToken(request, secret);
       if (!auth) return fail("authentication required", 401, origin, "UNAUTHORIZED");
+
+      if (seg[0] === "rooms" && !seg[1]) {
+        if (method === "GET") return await handleRoomsList(env, origin);
+        if (method === "POST") return await handleRoomCreate(request, env, origin, auth.sub);
+        return fail("method not allowed", 405, origin);
+      }
+      if (seg[0] === "profile" && seg[1] && method === "GET") return await handleProfileGet(env, origin, seg[1]);
+      if (seg[0] === "empire" && seg[1] && method === "GET") return await handleProfileGet(env, origin, seg[1]);
+      if (seg[0] === "neon" && seg[1] === "hub" && method === "GET") {
+        return json({ ok: true, hub: null, playerKey: url.searchParams.get("playerKey") || null }, 200, origin);
+      }
 
       if (seg[0] === "me" && method === "GET") {
         return json({ ok: true, account: { id: auth.sub, username: auth.u, is_guest: auth.g } }, 200, origin);
@@ -681,7 +826,6 @@ export default {
     }
   },
 };
-
 
 /* ---------------- Durable Object: game room ---------------- */
 
@@ -777,8 +921,6 @@ export class RoomDurableObject {
   }
 
   async fetch(request) {
-    const url = new URL(request.url);
-
     if (request.headers.get("Upgrade") !== "websocket") {
       const s = await this.load();
       return Response.json({ ok: true, room: s, sockets: this.ctx.getWebSockets().length });
