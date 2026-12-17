@@ -44,8 +44,21 @@ async function hmacKey(secret) {
   return crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
 }
 
-const b64url = (s) => btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const b64urlDecode = (s) => atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+/* FIX: btoa/atob รับได้แค่ Latin-1 ทำให้ username ภาษาไทยพัง 500
+   แปลงเป็น UTF-8 bytes ก่อน แล้วค่อย base64url */
+const b64url = (s) => {
+  const bytes = new TextEncoder().encode(String(s));
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+
+const b64urlDecode = (s) => {
+  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+};
 
 async function makeToken(account, secret) {
   const payload = { sub: account.id, u: account.username, g: account.is_guest ? 1 : 0, exp: nowSec() + 60 * 60 * 24 * 30 };
