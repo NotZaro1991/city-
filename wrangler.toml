@@ -1,5 +1,5 @@
 name = "city"
-main = "server.ts"
+main = "src/worker.ts"    
 compatibility_date = "2026-12-10"
 
 [[d1_databases]]
