@@ -405,6 +405,143 @@ async function handleLeaderboard(env, origin, url) {
   return json({ ok: true, entries: rs.results || [] }, 200, origin);
 }
 
+/* ---------------- Google Sign-In ---------------- */
+
+const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
+const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
+const GOOGLE_TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo";
+
+async function signState(payload, secret) {
+  const body = b64url(JSON.stringify(payload));
+  const sig = hex(await crypto.subtle.sign("HMAC", await hmacKey(secret), enc.encode(body)));
+  return `${body}.${sig}`;
+}
+
+async function verifyState(state, secret) {
+  if (!state) return null;
+  const [body, sig] = String(state).split(".");
+  if (!body || !sig) return null;
+  const expect = hex(await crypto.subtle.sign("HMAC", await hmacKey(secret), enc.encode(body)));
+  if (expect !== sig) return null;
+  try {
+    return JSON.parse(b64urlDecode(body));
+  } catch {
+    return null;
+  }
+}
+
+async function googleInfoFromIdToken(env, idToken) {
+  const res = await fetch(GOOGLE_TOKENINFO_URL + "?id_token=" + encodeURIComponent(idToken));
+  const info = await res.json();
+  if (!res.ok || !info.sub) throw new Error("google id_token invalid");
+  if (env.GOOGLE_CLIENT_ID && info.aud !== env.GOOGLE_CLIENT_ID) throw new Error("google audience mismatch");
+  return info;
+}
+
+async function upsertGoogleAccount(env, info) {
+  const sub = String(info.sub);
+  const email = info.email ? String(info.email).toLowerCase() : null;
+  const displayName = String(info.name || (email ? email.split("@")[0] : "player"));
+
+  let account = await env.DB.prepare("SELECT id, username, is_guest FROM accounts WHERE google_sub = ?").bind(sub).first();
+
+  if (!account && email) {
+    account = await env.DB.prepare("SELECT id, username, is_guest FROM accounts WHERE email = ?").bind(email).first();
+    if (account) {
+      await env.DB.prepare("UPDATE accounts SET google_sub = ?, last_login_at = ? WHERE id = ?")
+        .bind(sub, nowSec(), account.id)
+        .run();
+    }
+  }
+
+  if (!account) {
+    const id = crypto.randomUUID();
+    let username = displayName.replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 24) || "player";
+    const taken = await env.DB.prepare("SELECT id FROM accounts WHERE username = ?").bind(username).first();
+    if (taken) username = (username + "_" + randHex(3)).slice(0, 32);
+    const salt = randHex(16);
+    const hash = await sha256Hex(salt + randHex(16));
+    const ts = nowSec();
+    await env.DB.prepare(
+      "INSERT INTO accounts (id, username, password_hash, password_salt, is_guest, created_at, last_login_at, google_sub, email) VALUES (?,?,?,?,0,?,?,?,?)"
+    )
+      .bind(id, username, hash, salt, ts, ts, sub, email)
+      .run();
+    account = { id, username, is_guest: 0 };
+  } else {
+    await env.DB.prepare("UPDATE accounts SET last_login_at = ? WHERE id = ?").bind(nowSec(), account.id).run();
+  }
+
+  return account;
+}
+
+/** POST /api/auth/google  { credential }  ← จาก Google Identity Services */
+async function handleGoogleCredential(request, env, origin) {
+  if (!env.GOOGLE_CLIENT_ID) return fail("GOOGLE_CLIENT_ID is not configured", 500, origin, "NO_GOOGLE_CLIENT_ID");
+  const b = await body(request);
+  const credential = str(b.credential, 4096);
+  if (!credential) return fail("credential is required", 400, origin);
+  try {
+    const info = await googleInfoFromIdToken(env, credential);
+    const account = await upsertGoogleAccount(env, info);
+    return json({ ok: true, token: await makeToken(account, env.AUTH_SECRET), account }, 200, origin);
+  } catch (err) {
+    return fail(String(err && err.message ? err.message : err), 401, origin, "GOOGLE_AUTH_FAILED");
+  }
+}
+
+/** GET /api/auth/google/start?redirect=/ */
+async function handleGoogleStart(env, origin, url) {
+  if (!env.GOOGLE_CLIENT_ID) return fail("GOOGLE_CLIENT_ID is not configured", 500, origin, "NO_GOOGLE_CLIENT_ID");
+  const redirectTo = url.searchParams.get("redirect") || "/";
+  const state = await signState({ r: redirectTo, n: randHex(8) }, env.AUTH_SECRET || "change-me");
+  const u = new URL(GOOGLE_AUTH_URL);
+  u.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
+  u.searchParams.set("redirect_uri", url.origin + "/api/auth/google/callback");
+  u.searchParams.set("response_type", "code");
+  u.searchParams.set("scope", "openid email profile");
+  u.searchParams.set("state", state);
+  u.searchParams.set("prompt", "select_account");
+  return Response.redirect(u.toString(), 302);
+}
+
+/** GET /api/auth/google/callback?code=&state= */
+async function handleGoogleCallback(env, origin, url) {
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    return fail("Google OAuth is not configured", 500, origin, "NO_GOOGLE_CONFIG");
+  }
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state");
+  if (!code) return fail("missing code", 400, origin);
+  const st = await verifyState(state, env.AUTH_SECRET || "change-me");
+  if (!st) return fail("invalid state", 400, origin, "BAD_STATE");
+
+  const res = await fetch(GOOGLE_TOKEN_URL, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: url.origin + "/api/auth/google/callback",
+      grant_type: "authorization_code",
+    }).toString(),
+  });
+  const tok = await res.json();
+  if (!res.ok || !tok.id_token) return fail("google token exchange failed", 401, origin, "GOOGLE_TOKEN_FAILED");
+
+  try {
+    const info = await googleInfoFromIdToken(env, tok.id_token);
+    const account = await upsertGoogleAccount(env, info);
+    const token = await makeToken(account, env.AUTH_SECRET);
+    const dest = new URL(st.r || "/", url.origin);
+    dest.hash = "token=" + token;
+    return Response.redirect(dest.toString(), 302);
+  } catch (err) {
+    return fail(String(err && err.message ? err.message : err), 401, origin, "GOOGLE_AUTH_FAILED");
+  }
+}
+
 /* ---------------- router ---------------- */
 
 export default {
@@ -443,11 +580,16 @@ export default {
       }
 
       if (seg[0] === "auth") {
+        if (seg[1] === "google" && seg[2] === "start" && method === "GET") return await handleGoogleStart(env, origin, url);
+        if (seg[1] === "google" && seg[2] === "callback" && method === "GET") return await handleGoogleCallback(env, origin, url);
         if (method !== "POST") return fail("method not allowed", 405, origin);
+        if (seg[1] === "google") return await handleGoogleCredential(request, env, origin);
         if (seg[1] === "register") return await handleRegister(request, env, origin);
         if (seg[1] === "login") return await handleLogin(request, env, origin);
         if (seg[1] === "guest") return await handleGuest(request, env, origin);
         return fail("unknown auth route", 404, origin);
+      }
+
       }
 
       const auth = await readToken(request, secret);
