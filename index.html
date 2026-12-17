@@ -24,6 +24,83 @@
   </head>
   <body class="bg-[#070E1B] text-[#F4F7FB] antialiased selection:bg-[#D4AF37]/30 selection:text-[#F8E7A1]">
     <div id="root"></div>
+
+    <script>
+  (function () {
+    var KEY = "city.token";
+    var mem = null;
+
+    function getToken() {
+      try { return localStorage.getItem(KEY) || mem || ""; } catch (e) { return mem || ""; }
+    }
+    function setToken(t) {
+      mem = t || null;
+      try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch (e) {}
+    }
+
+    /* 1) รับ token จาก redirect ของ Google */
+    try {
+      var hash = location.hash || "";
+      if (hash.length > 1) {
+        var params = new URLSearchParams(hash.slice(1));
+        var incoming = params.get("token");
+        if (incoming) {
+          setToken(incoming);
+          history.replaceState(null, "", location.pathname + location.search);
+        }
+      }
+    } catch (e) {}
+
+    /* 2) แนบ bearer token ให้ทุก /api/* */
+    var origFetch = window.fetch;
+    if (origFetch) {
+      window.fetch = function (input, init) {
+        var url = typeof input === "string" ? input : (input && input.url) || "";
+        var isApi = url.indexOf("/api/") === 0 || url.indexOf(location.origin + "/api/") === 0;
+
+        if (isApi) {
+          var token = getToken();
+          if (token) {
+            init = init || {};
+            var headers;
+            try {
+              headers = new Headers(init.headers || (typeof input !== "string" ? input.headers : undefined));
+            } catch (e) { headers = new Headers(); }
+            if (!headers.has("authorization")) headers.set("authorization", "Bearer " + token);
+            init.headers = headers;
+          }
+        }
+
+        return origFetch.call(this, input, init).then(function (res) {
+          if (isApi && res.status === 401) setToken("");
+          return res;
+        });
+      };
+    }
+
+    /* 3) guest token เมื่อยังไม่มี session */
+    window.__cityAuth = {
+      getToken: getToken,
+      setToken: setToken,
+      ensureGuest: function (profile) {
+        if (getToken()) return Promise.resolve(getToken());
+        return origFetch
+          .call(window, "/api/auth/guest", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(profile || {}),
+          })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.token) setToken(d.token);
+            return d && d.token;
+          });
+      },
+    };
+  })();
+</script>
+
+    
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
