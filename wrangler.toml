@@ -1,29 +1,33 @@
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "city",
-  "compatibility_date": "2026-12-10",
+name = "city"
+main = "src/worker.js"
+compatibility_date = "2026-12-10"
 
-  // Workers-native entry — ไม่มี express / body-parser / iconv-lite
-  "main": "./src/worker.js",
+# ---------- Static assets (output ของ vite build) ----------
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
 
-  "upload_source_maps": true,
+# ---------- D1: ฐานข้อมูลเกม ----------
+[[d1_databases]]
+binding = "DB"
+database_name = "city-game-db"
+database_id = "f3e7153d-07be-492e-9775-5a9df691a492"
 
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  },
+# ---------- Durable Object: ห้องเกม realtime ----------
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomDurableObject"
 
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "city-game-db",
-      "database_id": "f3e7153d-07be-492e-9775-5a9df691a492"
-    }
-  ],
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDurableObject"]
 
-  "observability": {
-    "enabled": true
-  }
-}
+# ---------- Observability ----------
+[observability]
+enabled = true
+
+# ---------- หมายเหตุเรื่อง AUTH_SECRET ----------
+# อย่าใส่ AUTH_SECRET ใน [vars] เพราะจะทับ secret ที่ตั้งไว้บน Worker แล้ว
+# ตั้งครั้งเดียวด้วย:  wrangler secret put AUTH_SECRET
