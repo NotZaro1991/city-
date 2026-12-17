@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -36,6 +36,13 @@ interface AdminDashboardPanelProps {
   onClose: () => void;
 }
 
+/** ตรงกับ response ของ GET /api/health บน Workers */
+interface ServerHealth {
+  status: string;
+  activeRooms: number;
+  runtime?: string;
+}
+
 const AUDIT_CATEGORY_LABELS: Record<string, string> = {
   collusion: 'ตรวจจับการสมรู้ร่วมคิด',
   suspicious_transfer: 'การโอนทรัพย์สินผิดปกติ',
@@ -62,11 +69,7 @@ export const AdminDashboardPanel: React.FC<AdminDashboardPanelProps> = ({
   const [simReport, setSimReport] = useState<EconomySimulationReport | null>(null);
 
   const [cloudLogs, setCloudLogs] = useState<AuditLogDoc[]>([]);
-  const [serverHealth, setServerHealth] = useState<{
-    activeRooms: number;
-    connectedClients: number;
-    uptimeSec: number;
-  } | null>(null);
+  const [serverHealth, setServerHealth] = useState<ServerHealth | null>(null);
 
   const [cfg, setCfg] = useState({
     startingCapital: 1_000_000,
@@ -104,24 +107,24 @@ export const AdminDashboardPanel: React.FC<AdminDashboardPanelProps> = ({
     endsAtLocal: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16),
   });
 
-  const refreshSchedule = async () => {
+  const adminEmail = admin ? user?.email || undefined : undefined;
+  const adminKey = user?.uid || 'admin_panel';
+
+  const refreshSchedule = useCallback(async () => {
     try {
-      const hub = await LuckyWheelManager.fetchHubState(
-        user?.uid || 'admin_panel',
-        admin ? user?.email || undefined : undefined
-      );
+      const hub = await LuckyWheelManager.fetchHubState(adminKey, adminEmail);
       setAnnouncements(hub.announcements);
       setEvents(hub.events);
     } catch {
-      // ignore
+      // เงียบไว้ — อย่าให้ panel ล้มทั้งหน้าเพราะ hub ล่ม
     }
-  };
+  }, [adminKey, adminEmail]);
 
   useEffect(() => {
     fetch('/api/health')
       .then((r) => r.json())
-      .then(setServerHealth)
-      .catch(() => {});
+      .then((data: ServerHealth) => setServerHealth(data))
+      .catch(() => setServerHealth(null));
 
     void refreshSchedule();
 
@@ -142,7 +145,7 @@ export const AdminDashboardPanel: React.FC<AdminDashboardPanelProps> = ({
         })
         .catch(() => {});
     }
-  }, [user]);
+  }, [user, refreshSchedule]);
 
   const runSimulation = async () => {
     setSimLoading(true);
@@ -154,6 +157,8 @@ export const AdminDashboardPanel: React.FC<AdminDashboardPanelProps> = ({
       });
       const data = await res.json();
       setSimReport(data.report || null);
+    } catch {
+      setSimReport(null);
     } finally {
       setSimLoading(false);
     }
@@ -184,24 +189,29 @@ export const AdminDashboardPanel: React.FC<AdminDashboardPanelProps> = ({
       setScheduleMsg('กรุณากรอกหัวข้อประกาศ');
       return;
     }
-    const now = Date.now();
-    const res = await AnnouncementManager.adminCreate(user.email, {
-      titleTh: newAnn.titleTh.trim(),
-      subtitleTh: newAnn.subtitleTh.trim() || 'ข่าวสารล่าสุดจากทีมงาน',
-      bodyTh: newAnn.bodyTh.trim() || newAnn.titleTh.trim(),
-      badgeTh: newAnn.badgeTh.trim() || 'ประกาศ',
-      ctaLabelTh: newAnn.ctaLabelTh.trim() || 'รายละเอียดเพิ่มเติม',
-      ctaAction: newAnn.ctaAction,
-      accentColor: newAnn.accentColor,
-      startsAt: now,
-      endsAt: now + Math.max(1, newAnn.daysOpen) * 24 * 60 * 60 * 1000,
-    });
-    if (res.ok) {
-      setScheduleMsg('สร้างประกาศใหม่เรียบร้อยแล้ว');
-      setNewAnn({ ...newAnn, titleTh: '', subtitleTh: '', bodyTh: '' });
-      await refreshSchedule();
-    } else {
-      setScheduleMsg(res.error || 'สร้างประกาศไม่สำเร็จ');
+    setScheduleMsg('กำลังสร้างประกาศ...');
+    try {
+      const now = Date.now();
+      const res = await AnnouncementManager.adminCreate(user.email, {
+        titleTh: newAnn.titleTh.trim(),
+        subtitleTh: newAnn.subtitleTh.trim() || 'ข่าวสารล่าสุดจากทีมงาน',
+        bodyTh: newAnn.bodyTh.trim() || newAnn.titleTh.trim(),
+        badgeTh: newAnn.badgeTh.trim() || 'ประกาศ',
+        ctaLabelTh: newAnn.ctaLabelTh.trim() || 'รายละเอียดเพิ่มเติม',
+        ctaAction: newAnn.ctaAction,
+        accentColor: newAnn.accentColor,
+        startsAt: now,
+        endsAt: now + Math.max(1, newAnn.daysOpen) * 24 * 60 * 60 * 1000,
+      });
+      if (res.ok) {
+        setScheduleMsg('สร้างประกาศใหม่เรียบร้อยแล้ว');
+        setNewAnn({ ...newAnn, titleTh: '', subtitleTh: '', bodyTh: '' });
+        await refreshSchedule();
+      } else {
+        setScheduleMsg(res.error || 'สร้างประกาศไม่สำเร็จ');
+      }
+    } catch {
+      setScheduleMsg('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ');
     }
   };
 
@@ -211,25 +221,30 @@ export const AdminDashboardPanel: React.FC<AdminDashboardPanelProps> = ({
       setScheduleMsg('กรุณากรอกชื่อกิจกรรม');
       return;
     }
-    const startsAt = new Date(newEvt.startsAtLocal).getTime();
-    const endsAt = new Date(newEvt.endsAtLocal).getTime();
-    const res = await EventManager.adminCreateEvent(user.email, {
-      titleTh: newEvt.titleTh.trim(),
-      subtitleTh: newEvt.subtitleTh.trim() || 'เข้าร่วมรับตั๋วหมุนวงล้อและเหรียญแฟชั่นฟรี',
-      descriptionTh: newEvt.descriptionTh.trim() || newEvt.titleTh.trim(),
-      bonusSpinsReward: newEvt.bonusSpinsReward,
-      bonusCoinsReward: newEvt.bonusCoinsReward,
-      bonusExpReward: newEvt.bonusExpReward,
-      accentColor: newEvt.accentColor,
-      startsAt,
-      endsAt,
-    });
-    if (res.ok) {
-      setScheduleMsg('ตั้งเวลากิจกรรมใหม่เรียบร้อยแล้ว');
-      setNewEvt({ ...newEvt, titleTh: '', subtitleTh: '', descriptionTh: '' });
-      await refreshSchedule();
-    } else {
-      setScheduleMsg(res.error || 'สร้างกิจกรรมไม่สำเร็จ');
+    setScheduleMsg('กำลังตั้งเวลากิจกรรม...');
+    try {
+      const startsAt = new Date(newEvt.startsAtLocal).getTime();
+      const endsAt = new Date(newEvt.endsAtLocal).getTime();
+      const res = await EventManager.adminCreateEvent(user.email, {
+        titleTh: newEvt.titleTh.trim(),
+        subtitleTh: newEvt.subtitleTh.trim() || 'เข้าร่วมรับตั๋วหมุนวงล้อและเหรียญแฟชั่นฟรี',
+        descriptionTh: newEvt.descriptionTh.trim() || newEvt.titleTh.trim(),
+        bonusSpinsReward: newEvt.bonusSpinsReward,
+        bonusCoinsReward: newEvt.bonusCoinsReward,
+        bonusExpReward: newEvt.bonusExpReward,
+        accentColor: newEvt.accentColor,
+        startsAt,
+        endsAt,
+      });
+      if (res.ok) {
+        setScheduleMsg('ตั้งเวลากิจกรรมใหม่เรียบร้อยแล้ว');
+        setNewEvt({ ...newEvt, titleTh: '', subtitleTh: '', descriptionTh: '' });
+        await refreshSchedule();
+      } else {
+        setScheduleMsg(res.error || 'สร้างกิจกรรมไม่สำเร็จ');
+      }
+    } catch {
+      setScheduleMsg('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ');
     }
   };
 
@@ -240,7 +255,7 @@ export const AdminDashboardPanel: React.FC<AdminDashboardPanelProps> = ({
           <h1 className="text-lg font-bold text-white">ห้องทดลองสมดุลเศรษฐกิจ การป้องกันการโกง และผู้ดูแลระบบ</h1>
           <p className="text-xs text-slate-400">
             บทบาท: {admin ? 'ผู้ดูแลระบบที่ยืนยันแล้ว' : 'ผู้สังเกตการณ์ทดสอบ (อ่านอย่างเดียว)'} · ห้องที่เปิดอยู่:{' '}
-            {serverHealth?.activeRooms ?? 0} · ผู้เชื่อมต่อออนไลน์: {serverHealth?.connectedClients ?? 0}
+            {serverHealth?.activeRooms ?? 0} · รันไทม์: {serverHealth?.runtime ?? '—'}
           </p>
         </div>
         <button
